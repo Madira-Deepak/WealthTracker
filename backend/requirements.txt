@@ -1,0 +1,8 @@
+flask
+flask-cors
+flask-pymongo
+pymongo
+bcrypt
+pyjwt
+python-dotenv
+anthropic

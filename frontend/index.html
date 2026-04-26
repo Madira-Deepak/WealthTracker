@@ -1,0 +1,210 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+  <title>WealthTracker</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com"/>
+  <link href="https://fonts.googleapis.com/css2?family=Syne:wght@400;600;700;800&family=DM+Sans:wght@300;400;500&display=swap" rel="stylesheet"/>
+  <link rel="stylesheet" href="style.css"/>
+</head>
+<body>
+
+  <!-- ── AUTH OVERLAY ── -->
+  <div id="authOverlay" class="auth-overlay">
+    <div class="auth-card">
+      <div class="auth-brand">
+        <span class="brand-icon">◈</span>
+        <span class="brand-name">WealthTracker</span>
+      </div>
+
+      <!-- Login Form -->
+      <div id="loginForm" class="auth-form active">
+        <h2>Welcome back</h2>
+        <p class="auth-sub">Sign in to your account</p>
+        <div class="field">
+          <label>Email</label>
+          <input type="email" id="loginEmail" placeholder="you@example.com"/>
+        </div>
+        <div class="field">
+          <label>Password</label>
+          <input type="password" id="loginPassword" placeholder="••••••••"/>
+        </div>
+        <div id="loginError" class="error-msg"></div>
+        <button class="btn-primary" onclick="login()">Sign In</button>
+        <p class="switch-auth">No account? <span onclick="showRegister()">Create one</span></p>
+      </div>
+
+      <!-- Register Form -->
+      <div id="registerForm" class="auth-form">
+        <h2>Get started</h2>
+        <p class="auth-sub">Create your free account</p>
+        <div class="field">
+          <label>Name</label>
+          <input type="text" id="regName" placeholder="Your name"/>
+        </div>
+        <div class="field">
+          <label>Email</label>
+          <input type="email" id="regEmail" placeholder="you@example.com"/>
+        </div>
+        <div class="field">
+          <label>Password</label>
+          <input type="password" id="regPassword" placeholder="••••••••"/>
+        </div>
+        <div id="registerError" class="error-msg"></div>
+        <button class="btn-primary" onclick="register()">Create Account</button>
+        <p class="switch-auth">Have an account? <span onclick="showLogin()">Sign in</span></p>
+      </div>
+    </div>
+  </div>
+
+  <!-- ── APP ── -->
+  <div id="app" class="app hidden">
+
+    <!-- Sidebar -->
+    <aside class="sidebar">
+      <div class="sidebar-brand">
+        <span class="brand-icon">◈</span>
+        <span class="brand-name">WealthTracker</span>
+      </div>
+      <nav>
+        <a class="nav-item active" onclick="showPage('dashboard')" data-page="dashboard">
+          <span class="nav-icon">▦</span> Dashboard
+        </a>
+        <a class="nav-item" onclick="showPage('transactions')" data-page="transactions">
+          <span class="nav-icon">≡</span> Transactions
+        </a>
+        <a class="nav-item" onclick="showPage('add')" data-page="add">
+          <span class="nav-icon">＋</span> Add Transaction
+        </a>
+        <a class="nav-item" onclick="showPage('assistant')" data-page="assistant">
+          <span class="nav-icon">✦</span> AI Assistant
+        </a>
+      </nav>
+      <div class="sidebar-footer">
+        <div class="user-info">
+          <div class="user-avatar" id="userAvatar">?</div>
+          <div>
+            <div class="user-name" id="userName">—</div>
+            <div class="user-email" id="userEmail">—</div>
+          </div>
+        </div>
+        <button class="btn-logout" onclick="logout()">Sign out</button>
+      </div>
+    </aside>
+
+    <!-- Main Content -->
+    <main class="main">
+
+      <!-- DASHBOARD -->
+      <section id="page-dashboard" class="page active">
+        <div class="page-header">
+          <h1>Dashboard</h1>
+          <span class="date-badge" id="todayDate"></span>
+        </div>
+        <div class="stats-grid">
+          <div class="stat-card income">
+            <div class="stat-label">Total Income</div>
+            <div class="stat-value" id="statIncome">₹0</div>
+            <div class="stat-tag">↑ This month</div>
+          </div>
+          <div class="stat-card expense">
+            <div class="stat-label">Total Expenses</div>
+            <div class="stat-value" id="statExpense">₹0</div>
+            <div class="stat-tag">↓ This month</div>
+          </div>
+          <div class="stat-card balance">
+            <div class="stat-label">Net Balance</div>
+            <div class="stat-value" id="statBalance">₹0</div>
+            <div class="stat-tag">= Overall</div>
+          </div>
+        </div>
+        <div class="section-title">Recent Transactions</div>
+        <div id="recentList" class="tx-list"></div>
+      </section>
+
+      <!-- TRANSACTIONS -->
+      <section id="page-transactions" class="page">
+        <div class="page-header">
+          <h1>Transactions</h1>
+          <div class="filter-row">
+            <select id="filterType" onchange="renderTransactions()">
+              <option value="">All Types</option>
+              <option value="income">Income</option>
+              <option value="expense">Expense</option>
+            </select>
+            <input type="text" id="filterSearch" placeholder="Search…" oninput="renderTransactions()"/>
+          </div>
+        </div>
+        <div id="txList" class="tx-list"></div>
+      </section>
+
+      <!-- ADD TRANSACTION -->
+      <section id="page-add" class="page">
+        <div class="page-header">
+          <h1>Add Transaction</h1>
+        </div>
+        <div class="form-card">
+          <div class="type-toggle">
+            <button class="toggle-btn active" id="typeIncome" onclick="setType('income')">Income</button>
+            <button class="toggle-btn" id="typeExpense" onclick="setType('expense')">Expense</button>
+          </div>
+          <div class="field">
+            <label>Title</label>
+            <input type="text" id="txTitle" placeholder="e.g. Salary, Rent…"/>
+          </div>
+          <div class="field">
+            <label>Amount (₹)</label>
+            <input type="number" id="txAmount" placeholder="0.00" min="0"/>
+          </div>
+          <div class="field">
+            <label>Category</label>
+            <select id="txCategory">
+              <option value="salary">Salary</option>
+              <option value="freelance">Freelance</option>
+              <option value="food">Food</option>
+              <option value="transport">Transport</option>
+              <option value="shopping">Shopping</option>
+              <option value="bills">Bills</option>
+              <option value="health">Health</option>
+              <option value="entertainment">Entertainment</option>
+              <option value="other">Other</option>
+            </select>
+          </div>
+          <div class="field">
+            <label>Date</label>
+            <input type="date" id="txDate"/>
+          </div>
+          <div class="field">
+            <label>Note (optional)</label>
+            <input type="text" id="txNote" placeholder="Any note…"/>
+          </div>
+          <div id="addError" class="error-msg"></div>
+          <button class="btn-primary" onclick="addTransaction()">Add Transaction</button>
+        </div>
+      </section>
+
+      <!-- AI ASSISTANT -->
+      <section id="page-assistant" class="page">
+        <div class="page-header">
+          <h1>AI Assistant</h1>
+        </div>
+        <div class="chat-wrap">
+          <div id="chatMessages" class="chat-messages">
+            <div class="chat-bubble assistant">
+              <span>Hi! I'm your financial assistant. Ask me anything about your spending, savings, or budgeting tips.</span>
+            </div>
+          </div>
+          <div class="chat-input-row">
+            <input type="text" id="chatInput" placeholder="Ask something…" onkeydown="if(event.key==='Enter') sendChat()"/>
+            <button class="btn-send" onclick="sendChat()">↑</button>
+          </div>
+        </div>
+      </section>
+
+    </main>
+  </div>
+
+  <script src="script.js"></script>
+</body>
+</html>
