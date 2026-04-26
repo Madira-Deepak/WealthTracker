@@ -1,5 +1,5 @@
 /* ── CONFIG ── */
-const API = 'http://127.0.0.1:5000';
+const API = 'https://ryugen22-wealthtracker-backend.hf.space';
 
 /* ── STATE ── */
 let token = localStorage.getItem('wt_token') || null;
